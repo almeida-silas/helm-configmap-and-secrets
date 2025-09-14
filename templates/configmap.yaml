@@ -1,0 +1,23 @@
+{{- if .Values.configMaps.enabled -}}
+{{- $rootConfigMaps := .Values.configMaps -}}
+apiVersion: v1
+kind: List
+items:
+{{- range $rootConfigMaps.content }}
+- apiVersion: v1
+  kind: ConfigMap  
+  metadata:
+    {{- $configMap := printf "%s-config" .name }}
+    name: {{ default $configMap .fullnameOverride }}
+    namespace: {{ default $rootConfigMaps.namespace .namespace }}
+  data:
+  {{- range $i, $item := .data }}
+    {{- range $k, $v := $item }}
+    {{- $value := $v | quote }}
+    {{- $k := ternary ($k | snakecase) $k $.Values.dataTransform.snakeCase }}
+    {{- $k := ternary ($k | upper) $k $.Values.dataTransform.upperCase }}
+    {{ $k }}: {{ $value }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}

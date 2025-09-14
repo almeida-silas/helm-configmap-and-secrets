@@ -1,0 +1,30 @@
+dataTransform:
+  snakeCase: true
+  upperCase: true
+  base64SecretEncode: true
+
+configMaps:
+  enabled: false
+  namespace: default
+  content:
+  - name: rabbitmq
+    data:
+    - host: rabbitmq.rabbitmq-system.svc.cluster.local
+    - port: 5672
+
+secrets:
+  enabled: false
+  namespace: default
+  content:
+  - name: auth
+    namespace: dev-apps
+    data:
+    - rabbitmqUsername: rabbitmq_username
+    - rabbitmqPassword: rabbitmq_password
+
+  external:
+    enabled: true
+    refreshInterval: 1h
+    secretStoreRef:
+      name: dev-main-provider
+      kind: ClusterSecretStore
